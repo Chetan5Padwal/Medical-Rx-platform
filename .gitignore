@@ -1,0 +1,11 @@
+.venv/
+__pycache__/
+*.py[cod]
+.env
+.pytest_cache/
+data/
+secure_storage/
+*.db
+*.sqlite3
+*.log
+service-account*.json

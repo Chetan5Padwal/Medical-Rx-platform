@@ -1,0 +1,16 @@
+[Unit]
+Description=MyMedicals 4-Step Automation FastAPI Service (api.mymedicals.in)
+After=network.target postgresql.service
+
+[Service]
+Type=simple
+User=ubuntu
+Group=ubuntu
+WorkingDirectory=/opt/mymedicals-automation
+EnvironmentFile=/opt/mymedicals-automation/.env
+ExecStart=/opt/mymedicals-automation/.venv/bin/uvicorn app.main:app --host 127.0.0.1 --port 8000 --workers 2
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
