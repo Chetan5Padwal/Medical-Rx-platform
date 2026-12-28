@@ -17,7 +17,7 @@ services:
     environment:
       POSTGRES_DB: ${POSTGRES_DB:-mymedicals}
       POSTGRES_USER: ${POSTGRES_USER:-mymedicals_user}
-      POSTGRES_PASSWORD: ${2459AGKmp}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?POSTGRES_PASSWORD must be set in .env}
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
