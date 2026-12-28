@@ -5,11 +5,11 @@ services:
     environment:
       POSTGRES_DB: sharma_medical
       POSTGRES_USER: sharma_user
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-change-me-db-password}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:2459AGKmp#}
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U sharma_user -d sharma_medical"]
+      test: [ "CMD-SHELL", "pg_isready -U sharma_user -d sharma_medical" ]
       interval: 10s
       timeout: 5s
       retries: 5
