@@ -1,0 +1,80 @@
+# Production Docker Compose stack attached to an existing external `web_proxy` network.
+#
+# Prerequisites on the server:
+#   1. Ensure the shared reverse-proxy network exists:
+#        docker network inspect web_proxy >/dev/null 2>&1 || docker network create web_proxy
+#   2. Set POSTGRES_PASSWORD (and optional POSTGRES_DB / POSTGRES_USER) in ../.env
+#   3. Run from the repository root:
+#        docker compose -f deploy/docker-compose.prod.yml --env-file .env up -d --build
+#
+# Your reverse proxy on `web_proxy` can forward traffic to:
+#   http://automation-api:8000  (or http://mymedicals-api:8000)
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-mymedicals}
+      POSTGRES_USER: ${POSTGRES_USER:-mymedicals_user}
+      POSTGRES_PASSWORD: ${2459AGKmp}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-mymedicals_user} -d ${POSTGRES_DB:-mymedicals}" ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    networks:
+      - internal
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+  automation-api:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+    restart: unless-stopped
+    env_file:
+      - ../.env
+    environment:
+      APP_ENV: production
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-mymedicals_user}:${POSTGRES_PASSWORD:?POSTGRES_PASSWORD must be set in .env}@postgres:5432/${POSTGRES_DB:-mymedicals}
+      PRESCRIPTION_STORAGE_DIR: /app/secure_storage/prescriptions
+    depends_on:
+      postgres:
+        condition: service_healthy
+    expose:
+      - "8000"
+    volumes:
+      - prescription_files:/app/secure_storage/prescriptions
+    healthcheck:
+      test: [ "CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=3)" ]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 15s
+    networks:
+      internal:
+      web_proxy:
+        aliases:
+          - mymedicals-api
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+
+networks:
+  internal:
+    driver: bridge
+  web_proxy:
+    external: true
+
+volumes:
+  postgres_data:
+  prescription_files:
+
