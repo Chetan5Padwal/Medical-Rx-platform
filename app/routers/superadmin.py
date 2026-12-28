@@ -100,6 +100,7 @@ def onboard_store(
         sheets_webhook_secret=raw_sheets_secret,
         whatsapp_verify_token=verify_token,
         endpoints={
+            "order_form": f"{base}/order/{store.slug}",
             "order_submit": f"{base}/api/v1/{store.slug}/orders/submit",
             "intake_webhook": f"{base}/api/v1/{store.slug}/orders/intake-webhook",
             "whatsapp_webhook": f"{base}/webhooks/whatsapp/{store.slug}",

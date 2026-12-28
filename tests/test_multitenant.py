@@ -528,3 +528,15 @@ def test_public_subdomain_store_identification_exposes_no_secrets(client, test_s
     # Unknown store slug returns 404
     assert client.get("/api/v1/nonexistent-store/public-info").status_code == 404
 
+    # Hosted multi-tenant order form renders for active stores and 404s for unknown stores
+    form_cc = client.get("/order/citycare")
+    assert form_cc.status_code == 200
+    assert "text/html" in form_cc.headers["content-type"]
+    assert "rxOrderForm" in form_cc.text
+
+    form_header = client.get("/order", headers={"X-Store-Slug": "lifecare"})
+    assert form_header.status_code == 200
+    assert "rxOrderForm" in form_header.text
+
+    assert client.get("/order/nonexistent-store").status_code == 404
+

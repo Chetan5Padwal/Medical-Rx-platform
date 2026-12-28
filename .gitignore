@@ -9,3 +9,4 @@ secure_storage/
 *.sqlite3
 *.log
 service-account*.json
+secrets/*.json

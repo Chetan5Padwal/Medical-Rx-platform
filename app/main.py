@@ -12,7 +12,15 @@ from fastapi.responses import JSONResponse
 from app.config import get_settings
 from app.database import db_manager
 from app.logging_config import request_id_ctx, setup_logging
-from app.routers import admin, health, orders, payment_webhook, superadmin, whatsapp_webhook
+from app.routers import (
+    admin,
+    frontend,
+    health,
+    orders,
+    payment_webhook,
+    superadmin,
+    whatsapp_webhook,
+)
 from app.services.bootstrap import ensure_default_store
 
 settings = get_settings()
@@ -106,6 +114,7 @@ async def request_context_middleware(request: Request, call_next):
 
 
 app.include_router(health.router)
+app.include_router(frontend.router)
 app.include_router(superadmin.router)
 app.include_router(whatsapp_webhook.router)
 app.include_router(orders.router)

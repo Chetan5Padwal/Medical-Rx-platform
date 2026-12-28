@@ -1,5 +1,6 @@
 """Optional per-store Google Sheets synchronization for orders & pharmacist verification."""
 
+from datetime import timedelta, timezone
 import logging
 
 from app.config import Settings
@@ -7,9 +8,11 @@ from app.models import Order, Store
 
 logger = logging.getLogger(__name__)
 
+IST = timezone(timedelta(hours=5, minutes=30))
+
 SHEET_HEADERS = [
     "Order ID",
-    "Created At (UTC)",
+    "Created At (IST)",
     "Customer Name",
     "Mobile Number",
     "Fulfillment",
@@ -54,6 +57,8 @@ class GoogleSheetsService:
         spreadsheet = client.open_by_key(self.store.google_sheets_spreadsheet_id)
         try:
             ws = spreadsheet.worksheet(self.store.google_sheets_worksheet_name)
+            if not ws.row_values(1):
+                ws.append_row(SHEET_HEADERS, value_input_option="RAW")
         except gspread.WorksheetNotFound:
             ws = spreadsheet.add_worksheet(
                 title=self.store.google_sheets_worksheet_name,
@@ -64,9 +69,15 @@ class GoogleSheetsService:
         return ws
 
     def _order_to_row(self, order: Order) -> list[str]:
+        created_ist = ""
+        if order.created_at:
+            dt = order.created_at
+            if dt.tzinfo is None:
+                dt = dt.replace(tzinfo=timezone.utc)
+            created_ist = dt.astimezone(IST).strftime("%Y-%m-%d %H:%M:%S")
         return [
             order.order_id,
-            order.created_at.isoformat() if order.created_at else "",
+            created_ist,
             order.customer_name,
             order.mobile_number,
             order.fulfillment_type,

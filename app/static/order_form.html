@@ -1,0 +1,699 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Order Medicines — Prescription Upload</title>
+  <style>
+    :root {
+      --primary: #0f766e;
+      --primary-dark: #115e59;
+      --primary-soft: #f0fdfa;
+      --border: #d1d5db;
+      --text: #111827;
+      --muted: #6b7280;
+      --bg: #f3f4f6;
+      --card: #ffffff;
+      --danger: #b91c1c;
+      --danger-bg: #fef2f2;
+      --success: #047857;
+      --success-bg: #ecfdf5;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: linear-gradient(180deg, #e6f4f1 0%, var(--bg) 240px);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 20px 14px 48px;
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 540px;
+      margin: 0 auto;
+    }
+
+    .store-banner {
+      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+      color: #ffffff;
+      border-radius: 16px;
+      padding: 22px 22px 20px;
+      box-shadow: 0 10px 25px rgba(15, 118, 110, 0.18);
+      margin-bottom: 18px;
+    }
+
+    .badge {
+      display: inline-block;
+      background: rgba(255, 255, 255, 0.18);
+      color: #ffffff;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 10px;
+    }
+
+    .store-banner h1 {
+      font-size: 22px;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .store-meta {
+      font-size: 13px;
+      color: rgba(255, 255, 255, 0.92);
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: 16px;
+      padding: 22px;
+      box-shadow: 0 4px 20px rgba(17, 24, 39, 0.06);
+      border: 1px solid #e5e7eb;
+    }
+
+    .steps-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 20px;
+      padding: 12px;
+      background: var(--primary-soft);
+      border-radius: 12px;
+      border: 1px solid #ccfbf1;
+      text-align: center;
+      font-size: 12px;
+      color: var(--primary-dark);
+      font-weight: 600;
+    }
+
+    .steps-strip span {
+      display: block;
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .field {
+      margin-bottom: 16px;
+    }
+
+    label {
+      display: block;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: #1f2937;
+      margin-bottom: 6px;
+    }
+
+    label .req {
+      color: var(--danger);
+    }
+
+    input[type="text"],
+    input[type="tel"],
+    textarea {
+      width: 100%;
+      padding: 11px 13px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      font-size: 15px;
+      color: var(--text);
+      background: #ffffff;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    input:focus,
+    textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.14);
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 82px;
+    }
+
+    .hint {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .fulfillment-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .radio-card {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 14px;
+      transition: all 0.15s ease;
+    }
+
+    .radio-card input {
+      accent-color: var(--primary);
+      width: 17px;
+      height: 17px;
+      cursor: pointer;
+    }
+
+    .radio-card.active {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+      color: var(--primary-dark);
+    }
+
+    .upload-zone {
+      border: 2px dashed #99f6e4;
+      background: #f9fafb;
+      border-radius: 12px;
+      padding: 18px 14px;
+      text-align: center;
+      cursor: pointer;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .upload-zone:hover,
+    .upload-zone.dragover {
+      border-color: var(--primary);
+      background: var(--primary-soft);
+    }
+
+    .upload-zone input[type="file"] {
+      display: none;
+    }
+
+    .upload-title {
+      font-weight: 600;
+      font-size: 14px;
+      color: var(--primary-dark);
+    }
+
+    .upload-sub {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .file-preview {
+      display: none;
+      margin-top: 10px;
+      padding: 10px 12px;
+      background: #ffffff;
+      border: 1px solid #d1fae5;
+      border-radius: 10px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 13px;
+    }
+
+    .file-preview img {
+      width: 44px;
+      height: 44px;
+      object-fit: cover;
+      border-radius: 6px;
+      border: 1px solid #e5e7eb;
+    }
+
+    .file-meta {
+      flex: 1;
+      text-align: left;
+      overflow: hidden;
+    }
+
+    .file-name {
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .remove-file {
+      background: none;
+      border: none;
+      color: var(--danger);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 4px 6px;
+    }
+
+    .alert {
+      display: none;
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 13.5px;
+      margin-bottom: 16px;
+    }
+
+    .alert.error {
+      background: var(--danger-bg);
+      color: var(--danger);
+      border: 1px solid #fecaca;
+    }
+
+    .btn-submit {
+      width: 100%;
+      padding: 13px 16px;
+      background: var(--primary);
+      color: #ffffff;
+      border: none;
+      border-radius: 11px;
+      font-size: 15.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s ease, transform 0.05s ease;
+    }
+
+    .btn-submit:hover { background: var(--primary-dark); }
+    .btn-submit:active { transform: scale(0.99); }
+    .btn-submit:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+
+    .trust-note {
+      text-align: center;
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 12px;
+    }
+
+    /* Success receipt state */
+    .success-box {
+      display: none;
+      text-align: center;
+      padding: 10px 4px;
+    }
+
+    .check-circle {
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      background: var(--success-bg);
+      color: var(--success);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+      font-weight: 700;
+      margin-bottom: 12px;
+      border: 2px solid #a7f3d0;
+    }
+
+    .order-id-pill {
+      display: inline-block;
+      margin: 12px 0;
+      padding: 8px 16px;
+      background: var(--primary-soft);
+      border: 1px solid #99f6e4;
+      border-radius: 10px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--primary-dark);
+    }
+
+    .next-list {
+      text-align: left;
+      background: #f9fafb;
+      border: 1px solid #e5e7eb;
+      border-radius: 12px;
+      padding: 14px 16px;
+      margin: 16px 0;
+      font-size: 13.5px;
+      color: #374151;
+    }
+
+    .next-list li {
+      margin-left: 18px;
+      margin-bottom: 6px;
+    }
+
+    .btn-secondary {
+      background: #ffffff;
+      color: var(--primary-dark);
+      border: 1.5px solid var(--primary);
+      border-radius: 10px;
+      padding: 10px 18px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Store Header (dynamically populated from /api/v1/{slug}/public-info) -->
+    <div class="store-banner">
+      <div class="badge">Verified Pharmacy Order Desk</div>
+      <h1 id="storeName">Loading Medical Store...</h1>
+      <div class="store-meta">
+        <div id="storeTimings"></div>
+        <div id="storeAddress"></div>
+        <div id="storePhone"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div id="errorAlert" class="alert error" role="alert"></div>
+
+      <!-- Order Form -->
+      <form id="rxOrderForm" novalidate>
+        <div class="steps-strip">
+          <div>1. Upload Rx<span>Photo or PDF</span></div>
+          <div>2. Pharmacist Check<span>Stock &amp; Bill</span></div>
+          <div>3. WhatsApp Pay<span>UPI / Card Link</span></div>
+        </div>
+
+        <div class="field">
+          <label for="fullName">Patient / Customer Full Name <span class="req">*</span></label>
+          <input
+            type="text"
+            id="fullName"
+            name="full_name"
+            placeholder="e.g. Rohan Deshmukh"
+            autocomplete="name"
+            required
+            minlength="2"
+            maxlength="150"
+          />
+        </div>
+
+        <div class="field">
+          <label for="mobileNumber">WhatsApp Mobile Number <span class="req">*</span></label>
+          <input
+            type="tel"
+            id="mobileNumber"
+            name="mobile_number"
+            placeholder="10-digit WhatsApp number (e.g. 9876543210)"
+            autocomplete="tel"
+            inputmode="numeric"
+            required
+          />
+          <div class="hint">Your verified bill, payment link, and delivery updates will be sent on this WhatsApp number.</div>
+        </div>
+
+        <div class="field">
+          <label>Order Fulfillment <span class="req">*</span></label>
+          <div class="fulfillment-grid">
+            <label class="radio-card active" id="cardDelivery">
+              <input type="radio" name="fulfillment_type" value="delivery" checked />
+              <span>Home Delivery</span>
+            </label>
+            <label class="radio-card" id="cardPickup">
+              <input type="radio" name="fulfillment_type" value="store_pickup" />
+              <span>Store Pickup</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="field" id="addressGroup">
+          <label for="deliveryAddress">Delivery Address <span class="req">*</span></label>
+          <textarea
+            id="deliveryAddress"
+            name="delivery_address"
+            placeholder="Flat/House No., Building, Street, Landmark, Pincode"
+            maxlength="1000"
+            required
+          ></textarea>
+        </div>
+
+        <div class="field">
+          <label for="prescriptionFile">Upload Doctor's Prescription (Rx) <span class="req">*</span></label>
+          <div class="upload-zone" id="uploadZone">
+            <input
+              type="file"
+              id="prescriptionFile"
+              name="prescription"
+              accept="image/jpeg,image/png,image/webp,application/pdf"
+              required
+            />
+            <div class="upload-title">Tap to take photo or choose prescription file</div>
+            <div class="upload-sub">Supports JPG, PNG, WEBP, or PDF (max 10 MB)</div>
+
+            <div class="file-preview" id="filePreview">
+              <img id="previewImg" alt="Rx preview" class="hidden" />
+              <div class="file-meta">
+                <div class="file-name" id="fileName"></div>
+                <div class="upload-sub" id="fileSize"></div>
+              </div>
+              <button type="button" class="remove-file" id="removeFileBtn">Remove</button>
+            </div>
+          </div>
+        </div>
+
+        <button type="submit" class="btn-submit" id="submitBtn">
+          Submit Prescription for Verification
+        </button>
+        <div class="trust-note">
+          Your prescription is encrypted in transit and reviewed only by a licensed pharmacist.
+        </div>
+      </form>
+
+      <!-- Confirmation Screen -->
+      <div class="success-box" id="successBox">
+        <div class="check-circle">&#10003;</div>
+        <h2 style="font-size: 20px; margin-bottom: 4px;">Prescription Received!</h2>
+        <p style="font-size: 14px; color: var(--muted);">Save your Order ID for reference:</p>
+        <div class="order-id-pill" id="receiptOrderId"></div>
+        <p id="receiptMessage" style="font-size: 14px; color: #374151;"></p>
+
+        <ol class="next-list">
+          <li>Our pharmacist reviews your prescription and confirms medicine availability.</li>
+          <li>You receive the final itemized bill &amp; secure payment link directly on WhatsApp.</li>
+          <li>Once paid, we notify you on WhatsApp as soon as your order is out for delivery or ready for pickup.</li>
+        </ol>
+
+        <button type="button" class="btn-secondary" id="newOrderBtn">Place Another Order</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      // Determine store slug from URL path: /order/<store_slug> or query ?store=<slug>
+      const pathParts = window.location.pathname.replace(/\/+$/, "").split("/").filter(Boolean);
+      const querySlug = new URLSearchParams(window.location.search).get("store");
+      const storeSlug = (pathParts[0] === "order" && pathParts[1])
+        ? decodeURIComponent(pathParts[1]).trim().toLowerCase()
+        : (querySlug ? querySlug.trim().toLowerCase() : "");
+
+      const apiPrefix = storeSlug ? `/api/v1/${encodeURIComponent(storeSlug)}` : "/api/v1";
+
+      const storeNameEl = document.getElementById("storeName");
+      const storeTimingsEl = document.getElementById("storeTimings");
+      const storeAddressEl = document.getElementById("storeAddress");
+      const storePhoneEl = document.getElementById("storePhone");
+      const errorAlert = document.getElementById("errorAlert");
+      const form = document.getElementById("rxOrderForm");
+      const submitBtn = document.getElementById("submitBtn");
+      const successBox = document.getElementById("successBox");
+      const addressGroup = document.getElementById("addressGroup");
+      const deliveryAddressInput = document.getElementById("deliveryAddress");
+      const cardDelivery = document.getElementById("cardDelivery");
+      const cardPickup = document.getElementById("cardPickup");
+      const uploadZone = document.getElementById("uploadZone");
+      const fileInput = document.getElementById("prescriptionFile");
+      const filePreview = document.getElementById("filePreview");
+      const previewImg = document.getElementById("previewImg");
+      const fileNameEl = document.getElementById("fileName");
+      const fileSizeEl = document.getElementById("fileSize");
+      const removeFileBtn = document.getElementById("removeFileBtn");
+
+      function showError(msg) {
+        errorAlert.textContent = msg;
+        errorAlert.style.display = "block";
+        errorAlert.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }
+
+      function clearError() {
+        errorAlert.style.display = "none";
+        errorAlert.textContent = "";
+      }
+
+      // 1. Load per-store public branding
+      async function loadStoreInfo() {
+        try {
+          const res = await fetch(`${apiPrefix}/public-info`);
+          if (!res.ok) {
+            throw new Error("This medical store link is invalid or currently inactive.");
+          }
+          const info = await res.json();
+          document.title = `${info.store_name} — Prescription Order Form`;
+          storeNameEl.textContent = info.store_name;
+          storeTimingsEl.textContent = `Timings: ${info.open_time} – ${info.close_time} (${info.open_days})`;
+          storeAddressEl.textContent = info.store_address ? `Address: ${info.store_address}` : "";
+          storePhoneEl.textContent = info.store_phone ? `Phone: ${info.store_phone}` : "";
+        } catch (err) {
+          storeNameEl.textContent = "Store Unavailable";
+          showError(err.message || "Could not load store details.");
+          submitBtn.disabled = true;
+        }
+      }
+
+      // 2. Toggle Delivery vs Store Pickup
+      document.querySelectorAll('input[name="fulfillment_type"]').forEach((radio) => {
+        radio.addEventListener("change", () => {
+          const isDelivery = radio.value === "delivery" && radio.checked;
+          cardDelivery.classList.toggle("active", isDelivery);
+          cardPickup.classList.toggle("active", !isDelivery);
+          addressGroup.classList.toggle("hidden", !isDelivery);
+          deliveryAddressInput.required = isDelivery;
+        });
+      });
+
+      // 3. Prescription Upload + Preview
+      function updateFilePreview(file) {
+        if (!file) {
+          filePreview.style.display = "none";
+          previewImg.classList.add("hidden");
+          previewImg.src = "";
+          return;
+        }
+        if (file.size > 10 * 1024 * 1024) {
+          showError("Prescription file exceeds 10 MB. Please upload a smaller image or PDF.");
+          fileInput.value = "";
+          filePreview.style.display = "none";
+          return;
+        }
+        clearError();
+        fileNameEl.textContent = file.name;
+        fileSizeEl.textContent = `${(file.size / 1024).toFixed(1)} KB`;
+        filePreview.style.display = "flex";
+        if (file.type.startsWith("image/")) {
+          const reader = new FileReader();
+          reader.onload = (e) => {
+            previewImg.src = e.target.result;
+            previewImg.classList.remove("hidden");
+          };
+          reader.readAsDataURL(file);
+        } else {
+          previewImg.classList.add("hidden");
+          previewImg.src = "";
+        }
+      }
+
+      uploadZone.addEventListener("click", (e) => {
+        if (e.target !== removeFileBtn) fileInput.click();
+      });
+
+      fileInput.addEventListener("change", () => updateFilePreview(fileInput.files[0]));
+
+      uploadZone.addEventListener("dragover", (e) => {
+        e.preventDefault();
+        uploadZone.classList.add("dragover");
+      });
+      uploadZone.addEventListener("dragleave", () => uploadZone.classList.remove("dragover"));
+      uploadZone.addEventListener("drop", (e) => {
+        e.preventDefault();
+        uploadZone.classList.remove("dragover");
+        if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+          fileInput.files = e.dataTransfer.files;
+          updateFilePreview(e.dataTransfer.files[0]);
+        }
+      });
+
+      removeFileBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        fileInput.value = "";
+        updateFilePreview(null);
+      });
+
+      // 4. Form Submit -> POST /api/v1/{slug}/orders/submit
+      form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        clearError();
+
+        const fullName = document.getElementById("fullName").value.trim();
+        const mobileNumber = document.getElementById("mobileNumber").value.trim();
+        const fulfillment = document.querySelector('input[name="fulfillment_type"]:checked').value;
+        const deliveryAddress = deliveryAddressInput.value.trim();
+        const rxFile = fileInput.files[0];
+
+        if (fullName.length < 2) {
+          return showError("Please enter your full name.");
+        }
+        if (mobileNumber.replace(/\D/g, "").length < 10) {
+          return showError("Please enter a valid 10-digit WhatsApp mobile number.");
+        }
+        if (fulfillment === "delivery" && !deliveryAddress) {
+          return showError("Please enter your delivery address or switch to Store Pickup.");
+        }
+        if (!rxFile) {
+          return showError("Please upload a clear photo or PDF of your prescription.");
+        }
+
+        const formData = new FormData();
+        formData.append("full_name", fullName);
+        formData.append("mobile_number", mobileNumber);
+        formData.append("fulfillment_type", fulfillment);
+        if (fulfillment === "delivery") {
+          formData.append("delivery_address", deliveryAddress);
+        }
+        formData.append("prescription", rxFile);
+
+        submitBtn.disabled = true;
+        submitBtn.textContent = "Uploading Prescription...";
+
+        try {
+          const res = await fetch(`${apiPrefix}/orders/submit`, {
+            method: "POST",
+            body: formData,
+          });
+          const data = await res.json().catch(() => ({}));
+          if (!res.ok) {
+            throw new Error(data.detail || "Could not submit order. Please try again.");
+          }
+
+          document.getElementById("receiptOrderId").textContent = data.order_id;
+          document.getElementById("receiptMessage").textContent = data.message || "";
+          form.style.display = "none";
+          successBox.style.display = "block";
+        } catch (err) {
+          showError(err.message || "Network error while submitting order.");
+        } finally {
+          submitBtn.disabled = false;
+          submitBtn.textContent = "Submit Prescription for Verification";
+        }
+      });
+
+      document.getElementById("newOrderBtn").addEventListener("click", () => {
+        form.reset();
+        updateFilePreview(null);
+        cardDelivery.classList.add("active");
+        cardPickup.classList.remove("active");
+        addressGroup.classList.remove("hidden");
+        deliveryAddressInput.required = true;
+        successBox.style.display = "none";
+        form.style.display = "block";
+      });
+
+      loadStoreInfo();
+    })();
+  </script>
+</body>
+</html>
