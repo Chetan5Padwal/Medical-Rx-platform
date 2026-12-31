@@ -540,3 +540,38 @@ def test_public_subdomain_store_identification_exposes_no_secrets(client, test_s
 
     assert client.get("/order/nonexistent-store").status_code == 404
 
+
+def test_agency_get_demo_page_and_lead_capture_flow(client, test_settings):
+    page = client.get("/get-demo")
+    assert page.status_code == 200
+    assert "demoLeadForm" in page.text
+
+    # Unauthenticated superadmin leads list must be rejected
+    assert client.get("/api/v1/superadmin/leads").status_code == 401
+
+    res = client.post(
+        "/api/v1/public/demo-leads",
+        json={
+            "owner_name": "Rajesh Patil",
+            "shop_name": "Patil Medicals",
+            "city": "Nashik",
+            "business_category": "Medical Shop / Pharmacy",
+            "whatsapp_number": "9822113344",
+            "source": "ig_reel",
+        },
+    )
+    assert res.status_code == 201
+    body = res.json()
+    assert body["lead_id"].startswith("LEAD-")
+    assert body["status"] == "NEW"
+    assert "/order/default" in body["sample_order_form_url"]
+
+    sa_headers = {"X-Superadmin-API-Key": test_settings.superadmin_api_key}
+    leads = client.get("/api/v1/superadmin/leads", headers=sa_headers)
+    assert leads.status_code == 200
+    items = leads.json()
+    assert len(items) == 1
+    assert items[0]["shop_name"] == "Patil Medicals"
+    assert items[0]["whatsapp_number"] == "919822113344"
+    assert items[0]["source"] == "ig_reel"
+

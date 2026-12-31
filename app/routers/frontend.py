@@ -13,10 +13,17 @@ from app.security import resolve_active_store_by_slug
 router = APIRouter(tags=["Hosted Order Form (Multi-Tenant)"])
 
 ORDER_FORM_HTML_PATH = Path(__file__).resolve().parent.parent / "static" / "order_form.html"
+GET_DEMO_HTML_PATH = Path(__file__).resolve().parent.parent / "static" / "get_demo.html"
 
 
 def _read_order_form_html() -> str:
     return ORDER_FORM_HTML_PATH.read_text(encoding="utf-8")
+
+
+@router.get("/get-demo", response_class=HTMLResponse)
+def render_get_demo_page() -> HTMLResponse:
+    """Serve the public agency lead-capture page linked from Meta Ads, Reels, and bio links."""
+    return HTMLResponse(content=GET_DEMO_HTML_PATH.read_text(encoding="utf-8"))
 
 
 @router.get("/order/{store_slug}", response_class=HTMLResponse)

@@ -274,3 +274,24 @@ class ProcessedWebhook(Base):
     processed_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), default=utcnow, nullable=False
     )
+
+
+class DemoLead(Base):
+    """Inbound prospective shopkeeper leads captured via /get-demo or social/ad buttons."""
+
+    __tablename__ = "demo_leads"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    lead_id: Mapped[str] = mapped_column(String(32), unique=True, index=True, nullable=False)
+    owner_name: Mapped[str] = mapped_column(String(150), nullable=False)
+    shop_name: Mapped[str] = mapped_column(String(180), nullable=False)
+    city: Mapped[str] = mapped_column(String(100), nullable=False)
+    business_category: Mapped[str] = mapped_column(String(64), nullable=False)
+    whatsapp_number: Mapped[str] = mapped_column(String(20), index=True, nullable=False)
+    source: Mapped[str] = mapped_column(String(64), default="direct", nullable=False)
+    notes: Mapped[str | None] = mapped_column(Text, nullable=True)
+    status: Mapped[str] = mapped_column(String(24), default="NEW", index=True, nullable=False)
+    sheet_synced: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), default=utcnow, index=True, nullable=False
+    )

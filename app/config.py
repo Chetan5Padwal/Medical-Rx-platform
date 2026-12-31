@@ -90,6 +90,12 @@ class Settings(BaseSettings):
     google_sheets_spreadsheet_id: str = ""
     google_sheets_worksheet_name: str = "Orders"
 
+    # Agency Demo Lead Capture (/get-demo)
+    agency_brand_name: str = "MyMedicals Automation"
+    agency_owner_whatsapp_number: str = ""
+    agency_leads_spreadsheet_id: str = ""
+    agency_leads_worksheet_name: str = "Leads"
+
     @field_validator("prescription_storage_dir", mode="before")
     @classmethod
     def _coerce_path(cls, value: str | Path) -> Path:

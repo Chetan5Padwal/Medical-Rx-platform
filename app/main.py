@@ -16,6 +16,7 @@ from app.routers import (
     admin,
     frontend,
     health,
+    leads,
     orders,
     payment_webhook,
     superadmin,
@@ -115,6 +116,7 @@ async def request_context_middleware(request: Request, call_next):
 
 app.include_router(health.router)
 app.include_router(frontend.router)
+app.include_router(leads.router)
 app.include_router(superadmin.router)
 app.include_router(whatsapp_webhook.router)
 app.include_router(orders.router)

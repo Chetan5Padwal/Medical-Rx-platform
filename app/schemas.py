@@ -1,3 +1,4 @@
+
 """Pydantic v2 request and response schemas (multi-tenant SaaS)."""
 
 import re
@@ -341,3 +342,47 @@ class RetryNotificationsResponse(BaseModel):
     attempted: int
     succeeded: int
     failed: int
+
+
+# ----------------------------------------------------------------------
+# Agency Demo Lead Capture (/get-demo)
+# ----------------------------------------------------------------------
+class DemoLeadCreateRequest(BaseModel):
+    owner_name: str = Field(..., min_length=2, max_length=150)
+    shop_name: str = Field(..., min_length=2, max_length=180)
+    city: str = Field(..., min_length=2, max_length=100)
+    business_category: str = Field(..., min_length=2, max_length=64)
+    whatsapp_number: str = Field(..., min_length=10, max_length=20)
+    source: str = Field(default="direct", max_length=64)
+    notes: str | None = Field(default=None, max_length=1000)
+
+    @field_validator("whatsapp_number")
+    @classmethod
+    def _validate_whatsapp(cls, value: str) -> str:
+        return normalize_mobile_number(value)
+
+
+class DemoLeadResponse(BaseModel):
+    lead_id: str
+    status: str
+    message: str
+    sample_order_form_url: str
+    agency_whatsapp_chat_url: str | None = None
+    created_at: datetime
+
+
+class DemoLeadSummaryResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    lead_id: str
+    owner_name: str
+    shop_name: str
+    city: str
+    business_category: str
+    whatsapp_number: str
+    source: str
+    notes: str | None = None
+    status: str
+    sheet_synced: bool
+    created_at: datetime

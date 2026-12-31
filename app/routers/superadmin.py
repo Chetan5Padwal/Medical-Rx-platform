@@ -5,8 +5,9 @@ from sqlalchemy.orm import Session
 
 from app.config import Settings, get_settings
 from app.database import get_db
-from app.models import Store
+from app.models import DemoLead, Store
 from app.schemas import (
+    DemoLeadSummaryResponse,
     RotateAdminKeyResponse,
     StoreCreateRequest,
     StoreProvisionedResponse,
@@ -172,3 +173,18 @@ def rotate_store_admin_key(
         admin_api_key=new_key,
         message="Admin API key rotated. Previous key is now revoked.",
     )
+
+
+@router.get("/leads", response_model=list[DemoLeadSummaryResponse])
+def list_demo_leads(
+    limit: int = 100,
+    db: Session = Depends(get_db),
+) -> list[DemoLeadSummaryResponse]:
+    """List recent inbound prospective client leads submitted via /get-demo."""
+    rows = (
+        db.query(DemoLead)
+        .order_by(DemoLead.created_at.desc())
+        .limit(max(1, min(limit, 500)))
+        .all()
+    )
+    return [DemoLeadSummaryResponse.model_validate(r) for r in rows]
